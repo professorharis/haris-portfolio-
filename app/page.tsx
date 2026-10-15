@@ -40,7 +40,7 @@ const PROFILE = {
   location: "District Mohmand, Khyber Pakhtunkhwa, Pakistan",
 };
 
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = "https://formspree.io/f/maeqpzqn";
 
 const NAV = [
   ["Home", "home"],
@@ -49,6 +49,7 @@ const NAV = [
   ["Projects", "projects"],
   ["Education", "education"],
   ["Certificates", "certificates"],
+  ["Articles", "articles"],
   ["Contact", "contact"],
 ] as const;
 
@@ -203,6 +204,62 @@ const CERTIFICATES = [
   },
 ];
 
+/* Articles: PDFs go in /public/articles/. Cover images are loaded online (Unsplash).
+   If an image fails to load, a clean fallback card is shown automatically. */
+type Article = {
+  slug: string;
+  title: string;
+  date: string;
+  level: string;
+  read: string;
+  image: string;
+  summary: string;
+  points: string[];
+  tags: string[];
+  pdf: string;
+};
+
+const ARTICLES: Article[] = [
+  {
+    slug: "digital-privacy",
+    title: "How to Protect Your Personal Information Online: A Beginner's Guide to Digital Privacy",
+    date: "October 2026",
+    level: "Beginner",
+    read: "10 min read",
+    image:
+      "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=70",
+    summary:
+      "Simple habits to keep your personal information safe online, with a checklist you can use today.",
+    points: [
+      "Strong, unique passwords and password managers",
+      "Multi-factor authentication, starting with email",
+      "Privacy settings, app permissions and safe file sharing",
+      "Cookies, tracking and using AI tools safely",
+    ],
+    tags: ["Privacy", "Cybersecurity", "Beginner Guide"],
+    pdf: "/articles/Haris_Technical_Article_Digital_Privacy.pdf",
+  },
+  {
+    slug: "ai-transforming-developers",
+    title: "How AI Is Transforming Developers",
+    date: "October 2026",
+    level: "Beginner",
+    read: "8 min read",
+    image:
+      "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1200&q=70",
+    summary:
+      "How AI tools are changing the work of developers, and how to use them safely while you learn.",
+    points: [
+      "Code assistants, AI agents and good prompts",
+      "AI for explaining, debugging and testing code",
+      "Adding AI features to websites with a safe backend",
+      "Risks, safe habits and a 7-stage learning roadmap",
+    ],
+    tags: ["AI", "Web Development", "Learning"],
+    pdf: "/articles/Haris_Technical_Article_AI_Transforming_Developers.pdf",
+  },
+];
+
 /* ==================================================================== */
 /*  THEME                                                                */
 /* ==================================================================== */
@@ -240,8 +297,8 @@ function SectionTitle({
   light?: boolean;
 }) {
   return (
-    <div className="mb-12 text-center">
-      <h2 className={`text-3xl font-semibold md:text-4xl ${light ? "text-white" : "text-slate-900"}`}>
+    <div className="mb-8 text-center sm:mb-12">
+      <h2 className={`text-2xl font-semibold sm:text-3xl md:text-4xl ${light ? "text-white" : "text-slate-900"}`}>
         {title}
       </h2>
       <div className="mx-auto mt-3 h-[3px] w-14 rounded" style={{ background: RED }} />
@@ -312,7 +369,7 @@ export default function Home() {
   const STATS = [
     { value: String(PROJECTS.length), label: "Projects built" },
     { value: String(CERTIFICATES.length), label: "Certificates" },
-    { value: String(EDUCATION.length), label: "Education levels" },
+    { value: String(ARTICLES.length), label: "Articles" },
   ];
 
   useEffect(() => {
@@ -360,7 +417,7 @@ export default function Home() {
       const res = await fetch(FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, _subject: `Portfolio message from ${form.name}` }),
       });
       if (!res.ok) throw new Error("Request failed");
       setStatus("sent");
@@ -374,7 +431,7 @@ export default function Home() {
     "w-full rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#e8434a] focus:ring-2 focus:ring-[#e8434a]/20";
 
   return (
-    <main className="min-h-screen scroll-smooth bg-white text-slate-800 antialiased">
+    <main className="min-h-screen scroll-smooth overflow-x-clip bg-white text-slate-800 antialiased">
       <a
         href="#about"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-sm"
@@ -384,12 +441,12 @@ export default function Home() {
 
       {/* top info bar */}
       <div className="hidden text-xs text-white sm:block" style={{ background: RED_DARK }}>
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-2">
-          <span className="flex items-center gap-2">
-            <Mail size={14} /> {PROFILE.email}
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-2">
+          <span className="flex min-w-0 items-center gap-2">
+            <Mail size={14} className="shrink-0" /> {PROFILE.email}
           </span>
-          <span className="flex items-center gap-2">
-            <MapPin size={14} /> {PROFILE.location}
+          <span className="flex min-w-0 items-center gap-2">
+            <MapPin size={14} className="shrink-0" /> {PROFILE.location}
           </span>
         </div>
       </div>
@@ -401,7 +458,7 @@ export default function Home() {
             Haris<span className="text-white/60">.</span>
           </a>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
             {NAV.map(([label, id]) => (
               <a
                 key={id}
@@ -424,7 +481,7 @@ export default function Home() {
           </nav>
 
           <button
-            className="rounded p-1 text-white lg:hidden"
+            className="rounded p-1 text-white xl:hidden"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
@@ -434,7 +491,7 @@ export default function Home() {
         </div>
 
         {menuOpen && (
-          <nav className="flex flex-col border-t border-white/20 px-5 pb-4 lg:hidden" aria-label="Mobile">
+          <nav className="flex max-h-[calc(100vh-4rem)] flex-col overflow-y-auto border-t border-white/20 px-5 pb-4 xl:hidden" aria-label="Mobile">
             {NAV.map(([label, id]) => (
               <a
                 key={id}
@@ -473,28 +530,28 @@ export default function Home() {
       <p className="text-2xl font-medium" style={{ color: RED }}>
         Hello!
       </p>
-      <h1 className="mt-2 text-4xl font-bold leading-tight md:text-6xl">
+      <h1 className="mt-2 text-4xl font-bold leading-tight sm:text-5xl md:text-6xl">
         I Am {typedName}
         <span
           className="ml-1 inline-block h-[0.9em] w-[2px] translate-y-1 animate-pulse bg-white/70"
           aria-hidden
         />
       </h1>
-      <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-300">
+      <p className="mt-6 max-w-md text-base leading-relaxed text-slate-300 sm:text-lg">
         A passionate Computer Science student focused on AI, cybersecurity and web
         development, learning by building real projects.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <a
           href="#projects"
-          className="rounded-full px-7 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+          className="rounded-full px-6 py-3 text-sm sm:px-7 font-semibold text-white transition hover:brightness-110"
           style={{ background: "#ff4d55" }}
         >
           Projects
         </a>
         <a
           href="#contact"
-          className="rounded-full px-7 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+          className="rounded-full px-6 py-3 text-sm sm:px-7 font-semibold text-white transition hover:brightness-110"
           style={{ background: "#ff4d55" }}
         >
           Contact
@@ -503,13 +560,13 @@ export default function Home() {
           href={PROFILE.github}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm sm:px-7 font-semibold text-white transition hover:bg-white/10"
         >
           <IconGithub size={16} /> GitHub
         </a>
       </div>
 
-      <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/10 pt-6">
+      <dl className="mt-12 flex flex-wrap gap-x-6 gap-y-4 border-t border-white/10 sm:gap-x-10 pt-6">
         {STATS.map((s) => (
           <div key={s.label}>
             <dt className="sr-only">{s.label}</dt>
@@ -525,10 +582,10 @@ export default function Home() {
 </section>
 
       {/* ============================ ABOUT ============================ */}
-      <section id="about" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-20">
-        <div className="grid items-start gap-12 md:grid-cols-[320px_1fr]">
+      <section id="about" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-14 sm:py-20">
+        <div className="grid [&>*]:min-w-0 items-start gap-8 md:gap-12 md:grid-cols-[320px_1fr]">
           <div className="mx-auto w-full max-w-xs overflow-hidden rounded-lg shadow-lg">
-            <div className="h-95 bg-slate-100">
+            <div className="h-[380px] bg-slate-100">
               <SafeImage
                 src={PROFILE.aboutPhoto}
                 alt={PROFILE.name}
@@ -562,7 +619,7 @@ export default function Home() {
           </div>
 
           <div>
-            <h2 className="text-3xl font-semibold text-slate-900 md:text-4xl">About me</h2>
+            <h2 className="text-2xl font-semibold text-slate-900 sm:text-3xl md:text-4xl">About me</h2>
             <div className="mt-3 h-[3px] w-14 rounded" style={{ background: RED }} />
 
             <div className="mt-6 space-y-4 leading-relaxed text-slate-600">
@@ -600,7 +657,7 @@ export default function Home() {
               ))}
             </ul>
 
-            <div className="mt-8 grid grid-cols-2 gap-3 text-sm">
+            <div className="mt-8 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
               <div className="rounded-lg border border-slate-200 p-4">
                 <p className="font-semibold text-slate-900">Languages</p>
                 <p className="mt-1 text-slate-500">Pashto (native), Urdu (B2), English (B1)</p>
@@ -615,10 +672,10 @@ export default function Home() {
       </section>
 
       {/* ========================== WHAT I DO ========================== */}
-      <section className="bg-slate-50 py-20">
+      <section className="bg-slate-50 py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-5">
           <SectionTitle title="What I do" sub="The kind of work I do and where I can help." />
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid [&>*]:min-w-0 gap-6 md:grid-cols-3">
             {SERVICES.map((s) => (
               <div
                 key={s.title}
@@ -641,9 +698,9 @@ export default function Home() {
       </section>
 
       {/* ============================ SKILLS ============================ */}
-      <section id="skills" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-20">
+      <section id="skills" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-14 sm:py-20">
         <SectionTitle title="My skills" sub="What I have learned so far, and what I keep improving." />
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid [&>*]:min-w-0 gap-6 md:grid-cols-3">
           {SKILL_GROUPS.map((g) => (
             <div key={g.title} className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-center gap-3">
@@ -671,7 +728,7 @@ export default function Home() {
       </section>
 
       {/* =========================== PROJECTS =========================== */}
-      <section id="projects" className="scroll-mt-16 bg-slate-50 py-20">
+      <section id="projects" className="scroll-mt-16 bg-slate-50 py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-5">
           <SectionTitle
             title="My recent projects"
@@ -697,7 +754,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid [&>*]:min-w-0 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {visibleProjects.map((p) => (
               <article
                 key={p.title}
@@ -711,7 +768,7 @@ export default function Home() {
                     className="h-full w-full transition duration-500 group-hover:scale-105"
                   />
                   <div
-                    className="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100"
+                    className="absolute inset-0 hidden flex-col items-center justify-center gap-3 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100 md:flex"
                     style={{ background: "rgba(232,67,74,.93)" }}
                   >
                     <p className="text-lg font-semibold text-white">{p.title}</p>
@@ -769,13 +826,13 @@ export default function Home() {
       </section>
 
       {/* =========================== EDUCATION =========================== */}
-      <section id="education" className="mx-auto max-w-4xl scroll-mt-16 px-5 py-20">
+      <section id="education" className="mx-auto max-w-4xl scroll-mt-16 px-5 py-14 sm:py-20">
         <SectionTitle title="My education" sub="My academic journey so far." />
         <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           {EDUCATION.map((e) => (
             <div
               key={e.title}
-              className="grid gap-2 p-5 md:grid-cols-[130px_1fr_auto] md:items-center md:gap-6"
+              className="grid [&>*]:min-w-0 gap-2 p-5 md:grid-cols-[130px_1fr_auto] md:items-center md:gap-6"
             >
               <p className="text-sm font-semibold" style={{ color: RED }}>
                 {e.period}
@@ -796,7 +853,7 @@ export default function Home() {
       {/* ========================== CERTIFICATES ========================== */}
       <section
         id="certificates"
-        className="scroll-mt-16 py-20"
+        className="scroll-mt-16 py-14 sm:py-20"
         style={{
           backgroundColor: NAVY,
           backgroundImage:
@@ -809,7 +866,7 @@ export default function Home() {
             title="My certificates"
             sub="Courses and programs I completed. Click a card to view the certificate."
           />
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid [&>*]:min-w-0 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {CERTIFICATES.map((c, i) => (
               <button
                 key={c.title}
@@ -818,7 +875,7 @@ export default function Home() {
                 style={{ background: "rgba(232,67,74,.9)" }}
                 aria-label={`View certificate: ${c.title}`}
               >
-                <div className="relative h-60 overflow-hidden bg-slate-900">
+                <div className="relative h-48 overflow-hidden bg-slate-900 sm:h-60">
                   <SafeImage
                     src={c.image}
                     alt={`${c.title} certificate`}
@@ -826,7 +883,7 @@ export default function Home() {
                     className="h-full w-full transition duration-500 group-hover:scale-105"
                   />
                 </div>
-                <div className="p-6">
+                <div className="p-5 sm:p-6">
                   <h3 className="text-base font-semibold leading-snug">{c.title}</h3>
                   <p className="mt-2 text-sm text-white/90">{c.issuer}</p>
                   <p className="mt-1 text-sm text-white/75">{c.date}</p>
@@ -846,14 +903,14 @@ export default function Home() {
           role="dialog"
           aria-modal="true"
           aria-label={CERTIFICATES[openCert].title}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-2 sm:p-4"
           onClick={() => setOpenCert(null)}
         >
           <div
             className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg bg-white"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-4 sm:p-5">
               <div>
                 <h3 className="font-semibold text-slate-900">{CERTIFICATES[openCert].title}</h3>
                 <p className="text-sm text-slate-500">
@@ -876,11 +933,11 @@ export default function Home() {
                 alt={`${CERTIFICATES[openCert].title} certificate`}
                 label="Certificate preview not available"
                 contain
-                className="max-h-[66vh] w-auto max-w-full rounded shadow-lg"
+                className="max-h-[50vh] w-auto max-w-full sm:max-h-[66vh] rounded shadow-lg"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 sm:p-5">
               <p className="text-sm text-slate-600">{CERTIFICATES[openCert].about}</p>
               <a
                 href={CERTIFICATES[openCert].pdf}
@@ -896,10 +953,84 @@ export default function Home() {
         </div>
       )}
 
+      {/* ============================ ARTICLES ============================ */}
+      <section id="articles" className="scroll-mt-16 bg-slate-50 py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <SectionTitle
+            title="My articles"
+            sub="Short technical articles I wrote about privacy, security and AI."
+          />
+          <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:px-0 md:pb-0">
+            {ARTICLES.map((a) => (
+              <article
+                key={a.title}
+                className="group flex w-[82%] shrink-0 snap-center flex-col overflow-hidden rounded-xl bg-white shadow-md transition hover:shadow-xl sm:w-[60%] md:w-auto md:shrink md:hover:-translate-y-1"
+              >
+                <div className="relative h-48 overflow-hidden bg-slate-200 sm:h-56">
+                  <SafeImage
+                    src={a.image}
+                    alt={`Cover image for ${a.title}`}
+                    label={a.title}
+                    className="h-full w-full transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <span
+                    className="absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-semibold text-white"
+                    style={{ background: RED }}
+                  >
+                    {a.level}
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <p className="text-xs text-slate-400">
+                    {a.date} · {a.read}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug text-slate-900">{a.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-500">{a.summary}</p>
+
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {a.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-full border px-3 py-1 text-xs"
+                        style={{ borderColor: RED, color: RED }}
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                    <a
+                      href={`/articles/${a.slug}`}
+                      className="inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+                      style={{ background: RED }}
+                    >
+                      Read article &rarr;
+                    </a>
+                    <a
+                      href={a.pdf}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-semibold transition hover:bg-slate-50"
+                      style={{ borderColor: RED, color: RED }}
+                    >
+                      <FileText size={15} /> PDF
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-xs text-slate-400 md:hidden">Swipe to see more &rarr;</p>
+        </div>
+      </section>
+
       {/* =========================== GITHUB =========================== */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
+      <section className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
         <SectionTitle title="GitHub / Code" sub="All my project code lives on GitHub." />
-        <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 rounded-lg border border-slate-200 p-8 text-center shadow-md">
+        <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 rounded-lg border border-slate-200 p-6 text-center shadow-md sm:p-8">
           <span
             className="flex h-14 w-14 items-center justify-center rounded-full text-white"
             style={{ background: NAVY }}
@@ -923,13 +1054,13 @@ export default function Home() {
       </section>
 
       {/* =========================== CONTACT =========================== */}
-      <section id="contact" className="scroll-mt-16 bg-slate-50 py-20">
+      <section id="contact" className="scroll-mt-16 bg-slate-50 py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-5">
           <SectionTitle
             title="Contact me"
             sub="Have a question, an opportunity or a project idea? Send me a message."
           />
-          <div className="grid gap-10 md:grid-cols-2">
+          <div className="grid [&>*]:min-w-0 gap-8 md:gap-10 md:grid-cols-2">
             <div className="space-y-4">
               {[
                 { Ic: Mail, l: "Email", v: PROFILE.email, href: `mailto:${PROFILE.email}`, color: "#EA4335" },
@@ -947,7 +1078,7 @@ export default function Home() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs text-slate-400">{c.l}</span>
-                      <span className="block truncate text-sm font-medium text-slate-800">{c.v}</span>
+                      <span className="block text-sm font-medium text-slate-800 [overflow-wrap:anywhere]">{c.v}</span>
                     </span>
                   </>
                 );
@@ -970,7 +1101,7 @@ export default function Home() {
               })}
             </div>
 
-            <div className="space-y-4 rounded-lg bg-white p-6 shadow-md">
+            <div className="space-y-4 rounded-lg bg-white p-4 shadow-md sm:p-6">
               <div>
                 <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700">
                   Your name
@@ -1063,7 +1194,7 @@ export default function Home() {
         <a
           href="#home"
           aria-label="Back to top"
-          className="fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg transition hover:brightness-110"
+          className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6 flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg transition hover:brightness-110"
           style={{ background: RED }}
         >
           <ArrowUp size={20} />
