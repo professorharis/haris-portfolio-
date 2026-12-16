@@ -9,7 +9,7 @@ export const PROFILE = {
   github: "https://github.com/professorharis",
   linkedin: "https://www.linkedin.com/in/harisxdev",
   heroPhoto: "/hero.png",
-  aboutPhoto: "/haris.png",
+  aboutPhoto: "/haris-about.png",
   location: "District Mohmand, Khyber Pakhtunkhwa, Pakistan"
 };
 
