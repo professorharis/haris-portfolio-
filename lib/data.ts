@@ -9,7 +9,7 @@ export const PROFILE = {
   github: "https://github.com/professorharis",
   linkedin: "https://www.linkedin.com/in/harisxdev",
   heroPhoto: "/hero.png",
-  aboutPhoto: "/haris-about.jpg",
+  aboutPhoto: "/haris.png",
   location: "District Mohmand, Khyber Pakhtunkhwa, Pakistan"
 };
 
@@ -171,7 +171,7 @@ export const EDUCATION = [
     title: "FSc — Computer Science",
     place: "Government Higher Secondary School Ghallanai, District Mohmand",
     period: "2026",
-    result: "72% (870/1200)",
+    result: "72.5% (870/1200)",
     grade: ""
   },
   {
@@ -185,7 +185,7 @@ export const EDUCATION = [
     title: "Secondary School Certificate (Matric)",
     place: "Government Model Higher Secondary School Ghazi Baig, District Mohmand",
     period: "2024",
-    result: "1014/1200",
+    result: "84.5(1014/1200)",
     grade: ""
   }
 ];

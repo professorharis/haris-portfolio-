@@ -210,8 +210,15 @@ export default function DocumentViewerModal({ doc, onClose }: { doc: ViewerDoc; 
   }, [doc.src]);
 
   const computeScale = () => {
-    if (zoomMode === "auto") return Math.min(1.45, Math.max(0.45, (boxSize.w - 64) / baseSize.w));
-    if (zoomMode === "fit") return Math.max(0.35, Math.min((boxSize.w - 48) / baseSize.w, (boxSize.h - 40) / baseSize.h));
+    const isMobile = boxSize.w < 640;
+    if (zoomMode === "auto") {
+      if (isMobile) return Math.min(1.45, Math.max(0.1, (boxSize.w - 16) / baseSize.w));
+      return Math.min(1.45, Math.max(0.45, (boxSize.w - 64) / baseSize.w));
+    }
+    if (zoomMode === "fit") {
+      if (isMobile) return Math.max(0.1, Math.min((boxSize.w - 16) / baseSize.w, (boxSize.h - 16) / baseSize.h));
+      return Math.max(0.35, Math.min((boxSize.w - 48) / baseSize.w, (boxSize.h - 40) / baseSize.h));
+    }
     return parseFloat(zoomMode);
   };
 
@@ -255,27 +262,27 @@ export default function DocumentViewerModal({ doc, onClose }: { doc: ViewerDoc; 
       role="dialog"
       aria-modal="true"
       aria-label={doc.title}
-      className={`fixed inset-0 z-[80] flex items-center justify-center bg-black/75 ${isFullscreen ? "p-0" : "p-2 sm:p-5"}`}
+      className={`fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-0 ${isFullscreen ? "" : "sm:p-5"}`}
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         onContextMenu={!doc.allowDownload ? (e) => e.preventDefault() : undefined}
         onDragStart={!doc.allowDownload ? (e) => e.preventDefault() : undefined}
-        className={`flex flex-col overflow-hidden bg-[#c7c7c7] shadow-2xl ${
-          isFullscreen ? "h-screen w-screen rounded-none" : "h-[92vh] w-full max-w-6xl rounded-md"
-        } ${!doc.allowDownload ? "select-none" : ""}`}
+        className={`flex h-[100dvh] w-full flex-col overflow-hidden rounded-none bg-[#c7c7c7] shadow-2xl ${
+          isFullscreen ? "sm:h-screen sm:w-screen" : "sm:h-[92vh] sm:max-w-6xl sm:rounded-md"
+        } ${!doc.allowDownload ? "select-none [-webkit-touch-callout:none]" : ""}`}
       >
         {/* Top PDF Viewer Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#cfcfd4] bg-[#f9f9fb] px-2.5 py-1.5 text-slate-800 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-[#cfcfd4] bg-[#f9f9fb] pb-1.5 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] text-slate-800 sm:gap-2 sm:px-4 sm:py-1.5">
           {/* Page Navigation Controls */}
-          <div className="flex items-center gap-1 text-xs sm:gap-1.5 sm:text-sm">
+          <div className="order-1 flex items-center gap-0.5 text-xs sm:order-none sm:gap-1.5 sm:text-sm">
             <button
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage <= 1}
               aria-label="Previous page"
-              className="cursor-pointer rounded p-1 text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 sm:block sm:h-auto sm:w-auto sm:p-1"
             >
               <ChevronLeft size={16} />
             </button>
@@ -296,30 +303,30 @@ export default function DocumentViewerModal({ doc, onClose }: { doc: ViewerDoc; 
                 if (!Number.isNaN(n)) goToPage(n);
                 else setPageInput(String(currentPage));
               }}
-              className="h-7 w-10 rounded border border-[#b8b8be] bg-white px-1.5 text-center text-xs font-medium text-slate-800 outline-none focus:border-[#0a84ff]"
+              className="h-9 w-10 rounded border border-[#b8b8be] bg-white px-1 text-center text-base font-medium text-slate-800 outline-none focus:border-[#0a84ff] sm:h-7 sm:px-1.5 sm:text-xs"
             />
-            <span className="px-1 text-xs text-slate-600 sm:text-sm">of {numPages}</span>
+            <span className="whitespace-nowrap px-1 text-xs text-slate-600 sm:text-sm">of {numPages}</span>
             <button
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage >= numPages}
               aria-label="Next page"
-              className="cursor-pointer rounded p-1 text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 sm:block sm:h-auto sm:w-auto sm:p-1"
             >
               <ChevronRight size={16} />
             </button>
           </div>
 
-          {/* Zoom Controls */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            <button type="button" onClick={() => stepZoom(-1)} aria-label="Zoom out" className="cursor-pointer rounded p-1 text-slate-700 hover:bg-slate-200">
+          {/* Zoom Controls: second row on mobile */}
+          <div className="order-3 flex w-full items-center justify-center gap-2 border-t border-[#e4e4e8] pt-1 sm:order-none sm:w-auto sm:border-t-0 sm:pt-0">
+            <button type="button" onClick={() => stepZoom(-1)} aria-label="Zoom out" className="flex h-10 w-11 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 sm:block sm:h-auto sm:w-auto sm:p-1">
               <Minus size={16} />
             </button>
             <select
               aria-label="Zoom level"
               value={zoomMode}
               onChange={(e) => setZoomMode(e.target.value as ZoomMode)}
-              className="h-7 cursor-pointer rounded border border-[#c6c6cc] bg-[#e9e9ed] px-2 text-xs font-medium text-slate-800 outline-none hover:bg-[#dfdfe5] sm:px-3"
+              className="h-9 min-w-0 max-w-[13rem] flex-1 cursor-pointer rounded border border-[#c6c6cc] bg-[#e9e9ed] px-2 text-base font-medium text-slate-800 outline-none hover:bg-[#dfdfe5] sm:h-7 sm:max-w-none sm:flex-none sm:px-3 sm:text-xs"
             >
               <option value="auto">Automatic Zoom</option>
               <option value="fit">Page Fit</option>
@@ -330,50 +337,51 @@ export default function DocumentViewerModal({ doc, onClose }: { doc: ViewerDoc; 
               <option value="1.5">150%</option>
               <option value="2">200%</option>
             </select>
-            <button type="button" onClick={() => stepZoom(1)} aria-label="Zoom in" className="cursor-pointer rounded p-1 text-slate-700 hover:bg-slate-200">
+            <button type="button" onClick={() => stepZoom(1)} aria-label="Zoom in" className="flex h-10 w-11 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 sm:block sm:h-auto sm:w-auto sm:p-1">
               <Plus size={16} />
             </button>
           </div>
 
           {/* Right Actions: Download (if allowed) / View-Only Badge + Fullscreen + Close */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="order-2 flex items-center gap-1 sm:order-none sm:gap-2">
             {doc.allowDownload ? (
               <a
                 href={doc.src}
                 download
-                className="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-200 sm:text-sm"
+                aria-label="Download"
+                className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded text-xs font-medium text-slate-800 hover:bg-slate-200 sm:h-auto sm:w-auto sm:px-2.5 sm:py-1 sm:text-sm"
               >
                 <Download size={15} />
-                <span>Download</span>
+                <span className="hidden sm:inline">Download</span>
               </a>
             ) : (
-              <span className="hidden items-center gap-1 rounded bg-slate-200/80 px-2 py-1 text-xs font-medium text-slate-600 sm:inline-flex">
+              <span title="View Only" className="inline-flex h-8 w-8 items-center justify-center gap-1 rounded bg-slate-200/80 text-xs font-medium text-slate-600 sm:h-auto sm:w-auto sm:px-2 sm:py-1">
                 <Lock size={12} />
-                View Only
+                <span className="sr-only sm:not-sr-only">View Only</span>
               </span>
             )}
             <button
               type="button"
               onClick={() => setIsFullscreen((f) => !f)}
               aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-              className="cursor-pointer rounded p-1.5 text-slate-700 hover:bg-slate-200"
+              className="hidden cursor-pointer rounded p-1.5 text-slate-700 hover:bg-slate-200 sm:block"
             >
               {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
-            <button type="button" onClick={onClose} aria-label="Close viewer" className="cursor-pointer rounded p-1.5 text-slate-700 hover:bg-slate-200">
+            <button type="button" onClick={onClose} aria-label="Close viewer" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 sm:block sm:h-auto sm:w-auto sm:p-1.5">
               <X size={17} />
             </button>
           </div>
         </div>
 
         {/* Document Canvas Viewport */}
-        <div ref={scrollRef} onScroll={handleScroll} className="relative flex-1 overflow-auto bg-[#c7c7c7] px-3 py-4 sm:px-6 sm:py-6">
+        <div ref={scrollRef} onScroll={handleScroll} className="relative flex-1 overflow-auto overscroll-contain bg-[#c7c7c7] px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:py-6">
           {loading ? (
             <div className="flex h-full items-center justify-center">
               <div className="rounded bg-white/95 px-5 py-3 text-sm font-medium text-slate-700 shadow">Loading PDF...</div>
             </div>
           ) : pdfDoc ? (
-            <div className="flex min-w-fit flex-col items-center gap-4">
+            <div className="flex min-w-fit flex-col items-center gap-2 sm:gap-4">
               {Array.from({ length: numPages }, (_, i) => (
                 <div key={i + 1} ref={(el) => { pageRefs.current[i] = el; }}>
                   <PdfPageCanvas pdfDoc={pdfDoc} pageNum={i + 1} scale={scale} protectedView={!doc.allowDownload} />
