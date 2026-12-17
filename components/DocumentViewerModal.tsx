@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft, ChevronRight, Minus, Plus, Download,
-  Maximize2, Minimize2, X, Lock
+  Maximize2, Minimize2, X
 } from "lucide-react";
 
 // Document payload passed into the modal
@@ -269,113 +269,103 @@ export default function DocumentViewerModal({ doc, onClose }: { doc: ViewerDoc; 
         onClick={(e) => e.stopPropagation()}
         onContextMenu={!doc.allowDownload ? (e) => e.preventDefault() : undefined}
         onDragStart={!doc.allowDownload ? (e) => e.preventDefault() : undefined}
-        className={`flex h-[100dvh] w-full flex-col overflow-hidden rounded-none bg-[#c7c7c7] shadow-2xl ${
+        className={`flex h-[100dvh] w-full flex-col overflow-hidden rounded-none bg-slate-200 shadow-2xl ${
           isFullscreen ? "sm:h-screen sm:w-screen" : "sm:h-[92vh] sm:max-w-6xl sm:rounded-md"
         } ${!doc.allowDownload ? "select-none [-webkit-touch-callout:none]" : ""}`}
       >
-        {/* Top PDF Viewer Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-[#cfcfd4] bg-[#f9f9fb] pb-1.5 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] text-slate-800 sm:gap-2 sm:px-4 sm:py-1.5">
-          {/* Page Navigation Controls */}
-          <div className="order-1 flex items-center gap-0.5 text-xs sm:order-none sm:gap-1.5 sm:text-sm">
-            <button
-              type="button"
-              onClick={() => goToPage(currentPage - 1)}
-              disabled={currentPage <= 1}
-              aria-label="Previous page"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 sm:block sm:h-auto sm:w-auto sm:p-1"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Current page"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ""))}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
+        {/* Header */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] pb-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] text-slate-700">
+          {/* Title */}
+          <div className="order-1 flex min-w-0 flex-1 basis-0 items-center gap-2.5">
+            <svg aria-hidden="true" viewBox="0 0 36 42" className="hidden h-10 w-auto shrink-0 min-[400px]:block">
+              <path d="M6 1h17l12 12v23a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5Z" fill="#fff" stroke="#e2e8f0" strokeWidth="1.5" />
+              <path d="M23 1v8a4 4 0 0 0 4 4h8" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="1.5" strokeLinejoin="round" />
+              <rect x="6" y="22" width="24" height="13" rx="3.5" fill="#e8434a" />
+              <text x="18" y="31.6" textAnchor="middle" fontSize="8.5" fontWeight="700" letterSpacing="0.6" fill="#fff" fontFamily="ui-sans-serif, system-ui, sans-serif">PDF</text>
+            </svg>
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-semibold tracking-tight text-slate-900">{doc.title}</h2>
+              <p className="truncate text-[11px] text-slate-500">
+                {doc.subtitle}
+              </p>
+            </div>
+          </div>
+
+          {/* Page + Zoom controls: second row below lg */}
+          <div className="order-3 flex w-full items-center justify-center gap-2 lg:order-2 lg:w-auto">
+            <div className="flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5">
+              <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page" className="flex h-9 w-8 cursor-pointer items-center justify-center rounded-full hover:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-35 sm:w-9">
+                <ChevronLeft size={17} />
+              </button>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Current page"
+                value={pageInput}
+                onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ""))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    const n = parseInt(pageInput, 10);
+                    if (!Number.isNaN(n)) goToPage(n);
+                  }
+                }}
+                onBlur={() => {
                   const n = parseInt(pageInput, 10);
                   if (!Number.isNaN(n)) goToPage(n);
-                }
-              }}
-              onBlur={() => {
-                const n = parseInt(pageInput, 10);
-                if (!Number.isNaN(n)) goToPage(n);
-                else setPageInput(String(currentPage));
-              }}
-              className="h-9 w-10 rounded border border-[#b8b8be] bg-white px-1 text-center text-base font-medium text-slate-800 outline-none focus:border-[#0a84ff] sm:h-7 sm:px-1.5 sm:text-xs"
-            />
-            <span className="whitespace-nowrap px-1 text-xs text-slate-600 sm:text-sm">of {numPages}</span>
-            <button
-              type="button"
-              onClick={() => goToPage(currentPage + 1)}
-              disabled={currentPage >= numPages}
-              aria-label="Next page"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 sm:block sm:h-auto sm:w-auto sm:p-1"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
+                  else setPageInput(String(currentPage));
+                }}
+                className="h-8 w-8 rounded-full border border-slate-200 bg-white text-center text-base font-semibold text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-[#e8434a] sm:text-xs"
+              />
+              <span className="whitespace-nowrap pl-1.5 text-xs text-slate-500">/ {numPages}</span>
+              <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage >= numPages} aria-label="Next page" className="flex h-9 w-8 cursor-pointer items-center justify-center rounded-full hover:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-35 sm:w-9">
+                <ChevronRight size={17} />
+              </button>
+            </div>
 
-          {/* Zoom Controls: second row on mobile */}
-          <div className="order-3 flex w-full items-center justify-center gap-2 border-t border-[#e4e4e8] pt-1 sm:order-none sm:w-auto sm:border-t-0 sm:pt-0">
-            <button type="button" onClick={() => stepZoom(-1)} aria-label="Zoom out" className="flex h-10 w-11 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 sm:block sm:h-auto sm:w-auto sm:p-1">
-              <Minus size={16} />
-            </button>
-            <select
-              aria-label="Zoom level"
-              value={zoomMode}
-              onChange={(e) => setZoomMode(e.target.value as ZoomMode)}
-              className="h-9 min-w-0 max-w-[13rem] flex-1 cursor-pointer rounded border border-[#c6c6cc] bg-[#e9e9ed] px-2 text-base font-medium text-slate-800 outline-none hover:bg-[#dfdfe5] sm:h-7 sm:max-w-none sm:flex-none sm:px-3 sm:text-xs"
-            >
-              <option value="auto">Automatic Zoom</option>
-              <option value="fit">Page Fit</option>
-              <option value="0.5">50%</option>
-              <option value="0.75">75%</option>
-              <option value="1">100%</option>
-              <option value="1.25">125%</option>
-              <option value="1.5">150%</option>
-              <option value="2">200%</option>
-            </select>
-            <button type="button" onClick={() => stepZoom(1)} aria-label="Zoom in" className="flex h-10 w-11 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 sm:block sm:h-auto sm:w-auto sm:p-1">
-              <Plus size={16} />
-            </button>
-          </div>
-
-          {/* Right Actions: Download (if allowed) / View-Only Badge + Fullscreen + Close */}
-          <div className="order-2 flex items-center gap-1 sm:order-none sm:gap-2">
-            {doc.allowDownload ? (
-              <a
-                href={doc.src}
-                download
-                aria-label="Download"
-                className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded text-xs font-medium text-slate-800 hover:bg-slate-200 sm:h-auto sm:w-auto sm:px-2.5 sm:py-1 sm:text-sm"
+            <div className="flex min-w-0 items-center rounded-full border border-slate-200 bg-slate-50 p-0.5">
+              <button type="button" onClick={() => stepZoom(-1)} aria-label="Zoom out" className="flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-slate-200/70 sm:w-9">
+                <Minus size={16} />
+              </button>
+              <select
+                aria-label="Zoom level"
+                value={zoomMode}
+                onChange={(e) => setZoomMode(e.target.value as ZoomMode)}
+                className="h-8 w-[5.5rem] min-w-0 cursor-pointer text-ellipsis rounded-full bg-transparent px-1 text-center text-base font-medium outline-none [&>option]:bg-white [&>option]:text-slate-800 sm:w-28 sm:text-xs"
               >
-                <Download size={15} />
+                <option value="auto">Auto</option>
+                <option value="fit">Fit page</option>
+                <option value="0.5">50%</option>
+                <option value="0.75">75%</option>
+                <option value="1">100%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="2">200%</option>
+              </select>
+              <button type="button" onClick={() => stepZoom(1)} aria-label="Zoom in" className="flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-slate-200/70 sm:w-9">
+                <Plus size={16} />
+              </button>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="order-2 flex shrink-0 items-center justify-end gap-2 lg:order-3 lg:flex-1 lg:basis-0">
+            {doc.allowDownload && (
+              <a href={doc.src} download aria-label="Download" className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-[#e8434a] text-xs font-semibold text-white shadow-sm transition hover:bg-[#c9333a] sm:w-auto sm:px-4">
+                <Download size={16} />
                 <span className="hidden sm:inline">Download</span>
               </a>
-            ) : (
-              <span title="View Only" className="inline-flex h-8 w-8 items-center justify-center gap-1 rounded bg-slate-200/80 text-xs font-medium text-slate-600 sm:h-auto sm:w-auto sm:px-2 sm:py-1">
-                <Lock size={12} />
-                <span className="sr-only sm:not-sr-only">View Only</span>
-              </span>
             )}
-            <button
-              type="button"
-              onClick={() => setIsFullscreen((f) => !f)}
-              aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-              className="hidden cursor-pointer rounded p-1.5 text-slate-700 hover:bg-slate-200 sm:block"
-            >
+            <button type="button" onClick={() => setIsFullscreen((f) => !f)} aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"} className="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 sm:flex">
               {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
-            <button type="button" onClick={onClose} aria-label="Close viewer" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded text-slate-700 hover:bg-slate-200 sm:block sm:h-auto sm:w-auto sm:p-1.5">
-              <X size={17} />
+            <button type="button" onClick={onClose} aria-label="Close viewer" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-slate-600 transition hover:bg-red-50 hover:text-[#e8434a]">
+              <X size={18} />
             </button>
           </div>
         </div>
 
         {/* Document Canvas Viewport */}
-        <div ref={scrollRef} onScroll={handleScroll} className="relative flex-1 overflow-auto overscroll-contain bg-[#c7c7c7] px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:py-6">
+        <div ref={scrollRef} onScroll={handleScroll} className="relative flex-1 overflow-auto overscroll-contain bg-slate-200 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:py-6">
           {loading ? (
             <div className="flex h-full items-center justify-center">
               <div className="rounded bg-white/95 px-5 py-3 text-sm font-medium text-slate-700 shadow">Loading PDF...</div>

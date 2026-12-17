@@ -147,7 +147,7 @@ export const PROJECTS: Project[] = [
       "Clipdrop API"
     ],
     github: "https://github.com/professorharis/erasebg",
-    live: "https://erasebg-web.app"
+    live: "https://erasebg-web.vercel.app"
   },
   {
     title: "Student Performance Report",
@@ -185,7 +185,7 @@ export const EDUCATION = [
     title: "Secondary School Certificate (Matric)",
     place: "Government Model Higher Secondary School Ghazi Baig, District Mohmand",
     period: "2024",
-    result: "84.5(1014/1200)",
+    result: "84.5%(1014/1200)",
     grade: ""
   }
 ];
@@ -204,7 +204,7 @@ export const CERTIFICATES: Certificate[] = [
     title: "Digital Skills: Artificial Intelligence",
     issuer: "FutureLearn / Accenture",
     date: "2025",
-    about: "Fundamentals of AI, including key concepts, real-world applications and digital skills.",
+    about: "Explored AI and Generative AI fundamentals, industry impact, automation, and human-AI collaboration.",
     image: "/certs/accenture.webp",
     pdf: "/certs/accenture.pdf"
   },

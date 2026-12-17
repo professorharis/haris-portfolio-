@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import {
-  Mail, MapPin, ArrowUp, X, FileText, Menu, Code2, Wrench, Lightbulb, Trophy, Medal,
+   Mail, MapPin, ArrowUp, X, FileText, Menu, Code2, Wrench, Lightbulb, Trophy, Medal,
   Palette, GraduationCap, Monitor, Bot, ShieldCheck, Check, Phone, User, Sparkles,
-  ArrowRight, ExternalLink, Send
+  ArrowRight, ExternalLink, Send, Calendar
 } from "lucide-react";
 import DocumentViewerModal, { type ViewerDoc } from "../components/DocumentViewerModal";
 import {
@@ -353,8 +353,8 @@ export default function Home() {
           <div className={`${grid} md:grid-cols-2 lg:grid-cols-3`}>
             {PROJECTS.filter((p) => filter === "All" || p.category === filter).map((p) => (
               <article key={p.title} className="group flex flex-col overflow-hidden rounded-lg bg-white shadow-md transition hover:shadow-xl">
-                <div className="relative h-52 overflow-hidden bg-slate-100">
-                  <SafeImage src={p.image} alt={p.title} className="h-full w-full transition duration-500 group-hover:scale-105" />
+                <div className="relative min-h-32 overflow-hidden bg-slate-100 md:h-52 md:min-h-0">
+                  <SafeImage src={p.image} alt={p.title} className="h-auto min-h-32 w-full transition duration-500 group-hover:scale-105 md:h-full md:min-h-0" />
                   <div className="absolute inset-0 hidden flex-col items-center justify-center gap-3 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100 md:flex" style={{ background: "rgba(232,67,74,.93)" }}>
                     <p className="px-3 text-center text-lg font-semibold text-white">{p.title}</p>
                     <div className="flex flex-wrap justify-center gap-2">
@@ -395,24 +395,70 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Education Timeline Section */}
-      <section id="education" className="mx-auto max-w-4xl scroll-mt-16 px-5 py-14 sm:py-20">
+    {/* Education Section */}
+      <section id="education" className={`${wrap} scroll-mt-16 py-14 sm:py-20`}>
         <SectionTitle title="My Education" sub="My academic background and qualifications." />
-        <ol className="relative ml-5 space-y-6 border-l-2 border-slate-200">
+
+        <div
+          className={`${grid} ${
+            EDUCATION.length >= 3 ? "md:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2"
+          }`}
+        >
           {EDUCATION.map((e) => (
-            <li key={e.title} className="relative pl-9">
-              <span className="absolute -left-[21px] top-5 flex h-10 w-10 items-center justify-center rounded-full text-white ring-4 ring-white" style={{ background: RED }}><GraduationCap size={18} /></span>
-              <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: RED }}>{e.period}</p>
-                  <h3 className="mt-1 text-lg font-semibold text-slate-900">{e.title}</h3>
-                  <p className="mt-1 text-sm text-slate-500">{e.place}</p>
+            <article
+              key={e.title}
+              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+            >
+              {/* Navy Header Bar (Matches Skills Section) */}
+              <div
+                className="flex items-center justify-between gap-3 px-6 py-4 text-white"
+                style={{ background: NAVY }}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+                    style={{ background: RED }}
+                  >
+                    <GraduationCap size={20} />
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    Qualification
+                  </span>
                 </div>
-                <p className="shrink-0 self-start rounded-lg bg-slate-50 px-4 py-2 text-sm font-bold text-slate-900 sm:self-center">{e.result}</p>
+                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+                  {e.period}
+                </span>
               </div>
-            </li>
+
+              {/* Card Body */}
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <h3 className="text-lg font-semibold leading-snug text-slate-900 sm:text-xl">
+                    {e.title}
+                  </h3>
+                  <p className="mt-2.5 flex items-start gap-2 text-sm leading-relaxed text-slate-600">
+                    <MapPin size={16} className="mt-0.5 shrink-0 text-[#e8434a]" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{e.place}</span>
+                  </p>
+                </div>
+
+                {/* Result Footer */}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <Trophy size={15} className="text-[#e8434a]" />
+                    Result
+                  </span>
+                  <span
+                    className="rounded-md bg-red-50 px-3 py-1 text-sm font-bold [overflow-wrap:anywhere]"
+                    style={{ color: RED_DARK }}
+                  >
+                    {e.result}
+                  </span>
+                </div>
+              </div>
+            </article>
           ))}
-        </ol>
+        </div>
       </section>
 
       {/* Certificates Section (White Background, 3-Column Grid, Red Theme) */}
@@ -434,8 +480,8 @@ export default function Home() {
                   key={c.title}
                   className="group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
                 >
-                  <div onClick={openCertPdf} className="relative h-48 cursor-pointer overflow-hidden bg-slate-50 sm:h-52">
-                    <SafeImage src={c.image} alt={c.title} label="Certificate preview" className="h-full w-full transition duration-500 group-hover:scale-105" />
+                  <div onClick={openCertPdf} className="relative min-h-32 cursor-pointer overflow-hidden bg-slate-50 md:h-52 md:min-h-0">
+                    <SafeImage src={c.image} alt={c.title} label="Certificate preview" className="h-auto min-h-32 w-full transition duration-500 group-hover:scale-105 md:h-full md:min-h-0" />
                   </div>
                   <div className="h-[3px] w-full" style={{ background: RED }} />
                   <div className="flex flex-1 flex-col p-6">
